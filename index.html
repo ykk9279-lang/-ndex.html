@@ -774,13 +774,13 @@
 
   <script>
     // =========================================================
-    // SUPABASE CONFIGURATION (REPLACE WITH YOUR REAL VALUES)
+    // SUPABASE CONFIGURATION
     // =========================================================
     const SUPABASE_URL = "https://gdvnjbhfpquoeuuxzrtd.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_PMrY88GY_vEraQanku9Hzw_j5QvFSfZ";
     const APP_REDIRECT_URL = "https://ndexhtml-qi7wvhy3i-forex25.vercel.app";
 
-    const supabaseClient = (window.supabase && SUPABASE_URL.startsWith("http") && !SUPABASE_PUBLISHABLE_KEY.startsWith("YOUR_"))
+    const supabaseClient = (window.supabase && SUPABASE_URL.startsWith("http") && SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_"))
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
       : null;
 
@@ -1008,7 +1008,7 @@
     async function handleAuthSubmit(event) {
       event.preventDefault();
       if (!supabaseClient) {
-        showToast("Error: Please set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in index.html first.");
+        showToast("Supabase client could not be initialized. Check configuration.");
         return;
       }
 
@@ -1104,7 +1104,6 @@
             return;
           }
 
-          // Mandatory email verification check: if session is null or email not confirmed yet, block workspace entry
           if (!data?.session || !data?.user?.email_confirmed_at) {
             showVerificationBox(email);
             showToast("Account created! Verify your email via inbox link or OTP code to unlock the desk.");
@@ -2089,8 +2088,6 @@
             activateSessionUser(session.user, "Email verified! Desk active.");
           }
         });
-      } else {
-        showToast("Replace YOUR_SUPABASE_PUBLISHABLE_KEY in index.html to enable live Supabase auth.");
       }
     });
   </script>
