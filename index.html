@@ -6,6 +6,7 @@
   <title>Professional Entry Analysis — Order Flow & Chart Scan</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -166,7 +167,7 @@
             <div id="cardPaymentFields" class="hidden rounded-xl border border-sky-500/30 bg-slate-900/90 p-3 space-y-2.5">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-sky-300">Card Payment System</span>
-                <span class="text-[10px] text-slate-400">Encrypted Entry</span>
+                <span class="text-[10px] text-slate-400">Paddle Checkout</span>
               </div>
               <div>
                 <label for="cardNumberInput" class="block text-[11px] text-slate-400 mb-1">Card Number</label>
@@ -250,6 +251,16 @@
           </button>
         </div>
       </div>
+
+      <!-- Legal Policy Links for Paddle Verification -->
+      <footer class="mt-6 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+        <span>Digital Trading Subscriptions • Paddle Merchant of Record</span>
+        <div class="flex items-center gap-4">
+          <a href="#terms" onclick="openPolicyModal('terms'); return false;" class="hover:text-amber-300 underline">Terms of Service</a>
+          <a href="#privacy" onclick="openPolicyModal('privacy'); return false;" class="hover:text-amber-300 underline">Privacy Policy</a>
+          <a href="#refunds" onclick="openPolicyModal('refunds'); return false;" class="hover:text-amber-300 underline">Refund Policy</a>
+        </div>
+      </footer>
     </div>
   </div>
 
@@ -770,9 +781,112 @@
         </button>
       </div>
     </section>
+
+    <!-- Workspace Footer with Policy Links -->
+    <footer class="rounded-2xl border border-slate-800 bg-slate-900/70 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+      <span>© Professional Entry Analysis • Subscriptions billed via Paddle</span>
+      <div class="flex items-center gap-4">
+        <a href="#terms" onclick="openPolicyModal('terms'); return false;" class="hover:text-amber-300 underline">Terms of Service</a>
+        <a href="#privacy" onclick="openPolicyModal('privacy'); return false;" class="hover:text-amber-300 underline">Privacy Policy</a>
+        <a href="#refunds" onclick="openPolicyModal('refunds'); return false;" class="hover:text-amber-300 underline">Refund Policy</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- LEGAL POLICY MODAL (#terms, #privacy, #refunds)           -->
+  <!-- ========================================================= -->
+  <div id="policyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-2xl rounded-3xl border border-slate-700 bg-slate-900 p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 id="policyModalTitle" class="text-base sm:text-lg font-extrabold text-white">Policy</h3>
+        <button type="button" onclick="closePolicyModal()" class="rounded-lg border border-slate-700 px-2.5 py-1 text-xs font-bold text-slate-300 hover:text-white">✕</button>
+      </div>
+      <div id="policyModalContent" class="text-xs sm:text-sm text-slate-300 space-y-3 leading-relaxed"></div>
+    </div>
   </div>
 
   <script>
+    // =========================================================
+    // PADDLE CONFIGURATION
+    // =========================================================
+    const PADDLE_CONFIG = {
+      token: "live_e3e534c837c2172f9d370a655b5",
+      prices: {
+        monthly: "pri_01m9qvea0c6tkvrdrj95vkzg9x",
+        yearly: "pri_01m9qvrtkenp09wb369cf63ewp"
+      }
+    };
+
+    if (window.Paddle && PADDLE_CONFIG.token) {
+      Paddle.Initialize({
+        token: PADDLE_CONFIG.token
+      });
+    }
+
+    function openPaddleCheckoutForPlan(planKey, customerEmail = "") {
+      const priceId = PADDLE_CONFIG.prices[planKey];
+      if (!priceId || !window.Paddle) return false;
+      const opts = {
+        items: [{ priceId: priceId, quantity: 1 }],
+        settings: {
+          displayMode: "overlay",
+          theme: "dark"
+        }
+      };
+      if (customerEmail) {
+        opts.customer = { email: customerEmail };
+      }
+      Paddle.Checkout.open(opts);
+      return true;
+    }
+
+    // =========================================================
+    // POLICY MODAL HANDLER (#terms, #privacy, #refunds)
+    // =========================================================
+    const POLICY_DOCS = {
+      terms: {
+        title: "Terms of Service",
+        body: `
+          <p><strong>1. Service Scope:</strong> Professional Entry Analysis provides web-based chart analysis utilities, order flow helpers, and position/lot size calculators for educational and analytical purposes only.</p>
+          <p><strong>2. Risk Disclosure:</strong> Nothing on this platform constitutes investment, financial, or trading advice. Trading leveraged instruments carries substantial risk of loss.</p>
+          <p><strong>3. Subscriptions & Billing:</strong> Monthly Pro Plan ($9.90/mo) and Yearly VIP Plan ($149.00/yr) are recurring digital subscriptions processed through Paddle as Merchant of Record. Future renewals can be cancelled prior to the next billing cycle.</p>
+        `
+      },
+      privacy: {
+        title: "Privacy Policy",
+        body: `
+          <p><strong>1. Information Collected:</strong> We collect account details such as your email address and profile name when you register, along with subscription status required to grant access to tools.</p>
+          <p><strong>2. Payment Security:</strong> Billing and card processing are handled directly by Paddle (Merchant of Record) and are not stored on our application servers.</p>
+          <p><strong>3. Data Protection:</strong> Reasonable safeguards are used to protect account records and session data.</p>
+        `
+      },
+      refunds: {
+        title: "Refund Policy",
+        body: `
+          <p><strong>1. Digital Subscriptions:</strong> Access to digital analytical tools begins upon activation. Recurring subscription charges apply to the active billing period unless cancelled before renewal.</p>
+          <p><strong>2. Refund Requests:</strong> Refund eligibility is governed by Paddle's buyer terms and applicable consumer laws. Contact support with your order details for billing or access issues.</p>
+        `
+      }
+    };
+
+    function openPolicyModal(type) {
+      const doc = POLICY_DOCS[type];
+      if (!doc) return;
+      document.getElementById("policyModalTitle").textContent = doc.title;
+      document.getElementById("policyModalContent").innerHTML = doc.body;
+      const modal = document.getElementById("policyModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      window.location.hash = "#" + type;
+    }
+
+    function closePolicyModal() {
+      const modal = document.getElementById("policyModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
     // =========================================================
     // SUPABASE CONFIGURATION
     // =========================================================
@@ -960,6 +1074,7 @@
       const method = document.getElementById("paymentMethodSelect")?.value || "Card";
       const countryCode = document.getElementById("countrySelect")?.value || "PK";
       const countryLabel = COUNTRY_PAYMENTS[countryCode]?.label || countryCode;
+      const customerEmail = (document.getElementById("authEmail")?.value || "").trim().toLowerCase();
 
       if (selectedSubscriptionPlan === "free") {
         isPaymentCompleted = true;
@@ -971,6 +1086,10 @@
         syncAdminStatusReadouts();
         showToast("Free Plan ($0.00) ready with 2 chart scans.");
         return;
+      }
+
+      if (PADDLE_CONFIG.prices[selectedSubscriptionPlan] && window.Paddle) {
+        openPaddleCheckoutForPlan(selectedSubscriptionPlan, customerEmail);
       }
 
       const isCard = !document.getElementById("cardPaymentFields")?.classList.contains("hidden");
@@ -1112,7 +1231,6 @@
 
           activateSessionUser(data.user, `Account verified & active on ${plan.label} plan!`);
         } else {
-          // Ensure any prior session is cleared before strict password login check
           await supabaseClient.auth.signOut();
 
           const { data, error } = await supabaseClient.auth.signInWithPassword({
@@ -2181,6 +2299,11 @@
       refreshOrderFlow();
       runChartScan(true);
       calcLotSize();
+
+      const hash = window.location.hash.replace("#", "");
+      if (POLICY_DOCS[hash]) {
+        openPolicyModal(hash);
+      }
 
       if (supabaseClient) {
         const { data } = await supabaseClient.auth.getSession();
