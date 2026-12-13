@@ -29,7 +29,7 @@
   <!-- ========================================================= -->
   <!-- VIEW 1: AUTH & SUBSCRIPTION GATEWAY (LOGIN / SIGN UP)     -->
   <!-- ========================================================= -->
-  <div id="authView" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-6">
+  <div id="authView" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
     <div class="w-full max-w-2xl rounded-3xl border border-slate-800 bg-slate-900/90 p-5 sm:p-8 shadow-2xl">
       <!-- Brand Header -->
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-6">
@@ -65,7 +65,7 @@
       <!-- Auth Form -->
       <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
         <div id="authModeSubtitle" class="rounded-2xl border border-slate-800 bg-slate-950/70 px-4 py-3 text-xs text-slate-300">
-          Welcome back! Enter your registered & verified email and password to resume your desk.
+          Welcome back! Enter your exact registered email and password to access your account.
         </div>
 
         <!-- Sign Up Extra Fields -->
@@ -105,7 +105,7 @@
             </div>
             <div class="text-right">
               <span id="planPriceDisplay" class="text-sm sm:text-base font-extrabold text-amber-400">$9.90 / mo</span>
-              <p id="billingRegionHint" class="text-[10px] text-slate-400">Monthly selected • Instant activation after email verify</p>
+              <p id="billingRegionHint" class="text-[10px] text-slate-400">Monthly selected • $9.90 / mo</p>
             </div>
           </div>
 
@@ -202,7 +202,7 @@
                 </div>
                 <div>
                   <label for="localAccountHolderInput" class="block text-[11px] text-slate-400 mb-1">Account Holder Name</label>
-                  <input id="localAccountHolderInput" type="text" placeholder="e.g. Ali Raza"
+                  <input id="localAccountHolderInput" type="text" placeholder="Account Holder Name (Pakistan)"
                     class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:border-emerald-400 focus:outline-none" />
                 </div>
               </div>
@@ -251,13 +251,23 @@
           </button>
         </div>
       </div>
+
+      <!-- Legal Policy Links for Paddle Verification -->
+      <footer class="mt-6 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+        <span>Digital Trading Subscriptions • Paddle Merchant of Record</span>
+        <div class="flex items-center gap-4">
+          <a href="#terms" onclick="openPolicyModal('terms'); return false;" class="hover:text-amber-300 underline">Terms of Service</a>
+          <a href="#privacy" onclick="openPolicyModal('privacy'); return false;" class="hover:text-amber-300 underline">Privacy Policy</a>
+          <a href="#refunds" onclick="openPolicyModal('refunds'); return false;" class="hover:text-amber-300 underline">Refund Policy</a>
+        </div>
+      </footer>
     </div>
   </div>
 
   <!-- ========================================================= -->
   <!-- VIEW 2: MAIN WORKSPACE (4 SECTIONS)                       -->
   <!-- ========================================================= -->
-  <div id="appView" class="max-w-5xl mx-auto p-3 sm:p-6 pb-16 space-y-5">
+  <div id="appView" class="hidden max-w-5xl mx-auto p-3 sm:p-6 pb-16 space-y-5">
 
     <!-- Top Professional Header -->
     <header class="rounded-3xl border border-slate-800 bg-slate-900/90 p-4 sm:p-5 shadow-xl">
@@ -271,12 +281,7 @@
             Professional Entry Analysis
           </h1>
           <p class="text-xs text-slate-400">
-            Institutional Liquidity, Order Flow Imbalance, Visual Chart Scanner & Risk Sizing •
-            <button type="button" onclick="openPaddleCheckoutForPlan('monthly')" class="text-amber-300 hover:underline font-semibold">$9.90/mo</button> /
-            <button type="button" onclick="openPaddleCheckoutForPlan('yearly')" class="text-sky-300 hover:underline font-semibold">$149/yr</button> •
-            <a href="#terms" onclick="openPolicyModal('terms'); return false;" class="hover:text-slate-200 underline">Terms</a> •
-            <a href="#privacy" onclick="openPolicyModal('privacy'); return false;" class="hover:text-slate-200 underline">Privacy</a> •
-            <a href="#refunds" onclick="openPolicyModal('refunds'); return false;" class="hover:text-slate-200 underline">Refunds</a>
+            Institutional Liquidity, Order Flow Imbalance, Visual Chart Scanner & Risk Sizing
           </p>
         </div>
 
@@ -775,7 +780,7 @@
     </section>
   </div>
 
-  <!-- Policy Modal (#terms, #privacy, #refunds) -->
+  <!-- Legal Policy Modal (#terms, #privacy, #refunds) -->
   <div id="policyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
     <div class="w-full max-w-xl rounded-3xl border border-slate-700 bg-slate-900 p-5 sm:p-6 shadow-2xl space-y-3 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -825,21 +830,21 @@
       terms: {
         title: "Terms of Service",
         body: `
-          <p><strong>Service:</strong> Professional Entry Analysis provides chart analysis helpers, order flow views, and position sizing calculators for educational and analytical purposes only.</p>
-          <p><strong>Risk Warning:</strong> Trading leveraged markets involves risk of loss and is not financial advice.</p>
-          <p><strong>Subscriptions:</strong> Monthly ($9.90/mo) and Yearly ($149.00/yr) subscriptions are billed via Paddle as Merchant of Record and may be cancelled before renewal.</p>
+          <p><strong>Service:</strong> Professional Entry Analysis provides web-based chart structure utilities, order flow views, and position/lot size calculators for educational and analytical purposes only.</p>
+          <p><strong>Risk Warning:</strong> Trading leveraged markets involves risk of loss and does not constitute financial or investment advice.</p>
+          <p><strong>Subscriptions & Billing:</strong> Monthly ($9.90/mo) and Yearly ($149.00/yr) digital subscriptions are processed via Paddle as Merchant of Record and may be cancelled prior to renewal.</p>
         `
       },
       privacy: {
         title: "Privacy Policy",
         body: `
-          <p><strong>Data Usage:</strong> Account email, profile details, and subscription tier status are used solely to authenticate accounts and manage access. Payment details are processed directly by Paddle.</p>
+          <p><strong>Information Collected:</strong> We collect your account email, name, and subscription tier information to authenticate your account and provide access. Payment transactions are handled directly by Paddle.</p>
         `
       },
       refunds: {
         title: "Refund Policy",
         body: `
-          <p><strong>Billing & Refunds:</strong> Subscriptions grant immediate access to analytical tools. Refund requests are handled in accordance with Paddle's buyer terms and applicable laws.</p>
+          <p><strong>Refunds & Cancellations:</strong> Subscriptions provide access to digital analysis tools. Refund requests are handled in accordance with Paddle's buyer terms and applicable consumer laws.</p>
         `
       }
     };
@@ -1338,7 +1343,7 @@
       } else {
         cardBox?.classList.add("hidden");
         localBox?.classList.remove("hidden");
-        if (holderInput && !holderInput.value.trim()) {
+        if (holderInput) {
           holderInput.placeholder = `Account Holder Name (${countryLabel})`;
         }
       }
