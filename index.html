@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Professional Entry Analysis — Order Flow & Chart Scan</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -33,7 +34,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-6">
         <div>
           <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
-            INSTITUTIONAL EXECUTION SUITE
+            INSTITUTIONAL EXECUTION SUITE • SUPABASE AUTH
           </span>
           <h1 class="mt-2 text-xl sm:text-2xl font-extrabold tracking-tight text-white">
             Professional Entry Analysis
@@ -63,7 +64,7 @@
       <!-- Auth Form -->
       <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
         <div id="authModeSubtitle" class="rounded-2xl border border-slate-800 bg-slate-950/70 px-4 py-3 text-xs text-slate-300">
-          Welcome back! Enter your registered email & password to resume your desk.
+          Welcome back! Enter your registered & verified email and password to resume your desk.
         </div>
 
         <!-- Sign Up Extra Fields -->
@@ -84,12 +85,12 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="authEmail" class="block text-xs text-slate-400 mb-1">Email Address</label>
-            <input id="authEmail" type="email" required value="trader@prodesk.io" placeholder="trader@example.com"
+            <input id="authEmail" type="email" required placeholder="trader@example.com"
               class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none" />
           </div>
           <div>
-            <label for="authPassword" class="block text-xs text-slate-400 mb-1">Password</label>
-            <input id="authPassword" type="password" required value="12345678" placeholder="Enter password"
+            <label for="authPassword" class="block text-xs text-slate-400 mb-1">Password (min 6 chars)</label>
+            <input id="authPassword" type="password" required minlength="6" placeholder="Enter strong password"
               class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none" />
           </div>
         </div>
@@ -103,7 +104,7 @@
             </div>
             <div class="text-right">
               <span id="planPriceDisplay" class="text-sm sm:text-base font-extrabold text-amber-400">$9.90 / mo</span>
-              <p id="billingRegionHint" class="text-[10px] text-slate-400">Monthly selected • Instant activation</p>
+              <p id="billingRegionHint" class="text-[10px] text-slate-400">Monthly selected • Instant activation after email verify</p>
             </div>
           </div>
 
@@ -207,7 +208,7 @@
             </div>
 
             <div id="paymentSummaryNote" class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
-              Selected: Monthly ($9.90 / mo) • Click Pay Now or submit to activate.
+              Selected: Monthly ($9.90 / mo) • Click Pay Now or submit to continue.
             </div>
 
             <!-- Pay Now Action Box -->
@@ -228,6 +229,27 @@
           Login & Continue →
         </button>
       </form>
+
+      <!-- Mandatory Email Verification / OTP Box -->
+      <div id="emailVerificationBox" class="hidden mt-5 rounded-2xl border border-amber-500/40 bg-slate-950/95 p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Email Verification Required</span>
+          <button type="button" onclick="resendVerificationEmail()" class="text-xs font-semibold text-sky-400 hover:underline">
+            Resend Email
+          </button>
+        </div>
+        <p id="verificationPromptText" class="text-xs text-slate-300 leading-relaxed">
+          We sent a verification link / code to your email. Click the link in your inbox OR enter the 6-digit code below:
+        </p>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="otpCodeInput" type="text" maxlength="8" placeholder="Enter 6-digit OTP code (if sent)"
+            class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2 text-xs sm:text-sm font-mono text-white focus:border-amber-500 focus:outline-none" />
+          <button type="button" onclick="verifySignupOtp()"
+            class="rounded-xl bg-emerald-500 hover:bg-emerald-400 px-4 py-2 text-xs sm:text-sm font-bold text-slate-950 transition">
+            Verify Code
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -286,7 +308,6 @@
           </button>
         </div>
 
-        <!-- Passcode Gate (shown until unlocked in session) -->
         <div id="adminPasscodeGate" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
           <div class="flex-1">
             <label for="adminPasscodeInput" class="block text-xs text-slate-400 mb-1">Admin Passcode (Prototype Demo: ADMIN2026)</label>
@@ -299,7 +320,6 @@
           </button>
         </div>
 
-        <!-- Unlocked Admin Controls -->
         <div id="adminUnlockedControls" class="hidden space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="rounded-xl border border-slate-800 bg-slate-900 p-3 space-y-2">
@@ -419,7 +439,6 @@
         </div>
       </div>
 
-      <!-- Key Metrics Strip -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3">
           <span class="text-[11px] text-slate-400">Live Spot Price</span>
@@ -439,7 +458,6 @@
         </div>
       </div>
 
-      <!-- SVG Live Structure Chart -->
       <div class="rounded-2xl border border-slate-800 bg-slate-950 p-3 overflow-hidden">
         <svg id="liveChartSvg" viewBox="0 0 720 240" class="w-full h-52 sm:h-60 rounded-xl"></svg>
       </div>
@@ -485,7 +503,6 @@
         </div>
       </div>
 
-      <!-- Footprint Ladder Table -->
       <div class="rounded-2xl border border-slate-800 bg-slate-950 overflow-x-auto">
         <table class="w-full text-left text-xs">
           <thead class="border-b border-slate-800 text-slate-400 bg-slate-900/60">
@@ -528,7 +545,6 @@
         </button>
       </div>
 
-      <!-- Scan Source & Mode Controls -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
           <label for="scanModeSelect" class="block text-xs text-slate-400 mb-1">Scan Strategy Mode</label>
@@ -558,7 +574,6 @@
         </div>
       </div>
 
-      <!-- Live In-App Camera Container -->
       <div id="cameraContainer" class="hidden rounded-2xl border border-emerald-500/40 bg-slate-950 p-3 space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-emerald-300">Live Camera Active — Align Chart Screen</span>
@@ -577,7 +592,6 @@
         </div>
       </div>
 
-      <!-- Uploaded / Captured Source Preview -->
       <div id="uploadedSourceBox" class="hidden rounded-2xl border border-slate-800 bg-slate-950 p-3">
         <div class="flex items-center justify-between mb-2">
           <span id="uploadedSourceLabel" class="text-xs font-semibold text-sky-300">Source: Chart Screenshot</span>
@@ -586,13 +600,11 @@
         <img id="uploadedPreviewImg" alt="Uploaded Chart" class="max-h-48 w-full object-contain rounded-xl border border-slate-800 bg-black" />
       </div>
 
-      <!-- Primary Scan Trigger -->
       <button type="button" onclick="runChartScan()"
         class="w-full rounded-2xl bg-amber-500 hover:bg-amber-400 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-amber-500/20 transition">
         Scan Chart & Generate Practical Setup
       </button>
 
-      <!-- Scan Result & White Realistic Chart Output -->
       <div id="scanResultWrapper" class="space-y-3">
         <div id="scanVerdictBanner" class="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -605,7 +617,6 @@
           </button>
         </div>
 
-        <!-- White Realistic Candlestick Chart Image with Entry, SL, TP & Entry Reason Box -->
         <div class="rounded-2xl border border-slate-300 bg-white p-2 sm:p-3 shadow-inner overflow-hidden">
           <div id="whiteChartContainer" class="w-full"></div>
         </div>
@@ -638,9 +649,7 @@
         </button>
       </div>
 
-      <!-- Calculator Inputs Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <!-- Pair Selector (Synced with Section 1) -->
         <div>
           <label for="lotPairSelect" class="block text-xs text-slate-400 mb-1">Trading Pair</label>
           <select id="lotPairSelect" onchange="handleLotPairChange()"
@@ -656,14 +665,12 @@
           </select>
         </div>
 
-        <!-- Account Balance -->
         <div>
           <label for="accountBalance" class="block text-xs text-slate-400 mb-1">Account Balance ($)</label>
           <input id="accountBalance" type="number" min="10" step="10" value="10000" oninput="calcLotSize()"
             class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm font-mono font-semibold text-white" />
         </div>
 
-        <!-- Risk % (Top Selector + Auto-Synced Box Below) -->
         <div>
           <div class="flex items-center justify-between mb-1">
             <label for="riskPct" class="text-xs text-slate-400">Risk (%)</label>
@@ -689,7 +696,6 @@
           </div>
         </div>
 
-        <!-- Stop Loss Mode & Value -->
         <div>
           <div class="flex items-center justify-between mb-1">
             <label for="slPipsInput" class="text-xs text-slate-400">Stop Loss</label>
@@ -715,7 +721,6 @@
         </div>
       </div>
 
-      <!-- Lot Size Result Cards -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3.5">
           <span class="text-[11px] font-semibold text-amber-300">Recommended Standard Lot</span>
@@ -744,7 +749,6 @@
         </div>
       </div>
 
-      <!-- Execution Log Table -->
       <div class="rounded-2xl border border-slate-800 bg-slate-950 p-4 space-y-2">
         <div class="flex items-center justify-between">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Saved Execution Plans</h3>
@@ -769,6 +773,19 @@
   </div>
 
   <script>
+    // =========================================================
+    // SUPABASE CONFIGURATION (REPLACE WITH YOUR REAL VALUES)
+    // =========================================================
+    const SUPABASE_URL = "https://gdvnjbhfpquoeuuxzrtd.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+    const APP_REDIRECT_URL = "https://ndexhtml-qi7wvhy3i-forex25.vercel.app";
+
+    const supabaseClient = (window.supabase && SUPABASE_URL.startsWith("http") && !SUPABASE_PUBLISHABLE_KEY.startsWith("YOUR_"))
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      : null;
+
+    let pendingVerificationEmail = "";
+
     // =========================================================
     // GLOBAL CONFIGURATION & STATE
     // =========================================================
@@ -831,14 +848,28 @@
       textEl.textContent = msg;
       banner.classList.remove("hidden");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => banner.classList.add("hidden"), 3800);
+      toastTimer = setTimeout(() => banner.classList.add("hidden"), 4200);
     }
     function hideToast() {
       document.getElementById("toastBanner")?.classList.add("hidden");
     }
 
+    function showVerificationBox(email) {
+      pendingVerificationEmail = email;
+      const box = document.getElementById("emailVerificationBox");
+      const prompt = document.getElementById("verificationPromptText");
+      if (prompt) {
+        prompt.textContent = `Verification email sent to ${email}. Click the confirmation link in your inbox OR enter the 6-digit OTP code below:`;
+      }
+      if (box) box.classList.remove("hidden");
+    }
+
+    function hideVerificationBox() {
+      document.getElementById("emailVerificationBox")?.classList.add("hidden");
+    }
+
     // =========================================================
-    // AUTH & SUBSCRIPTION FLOW
+    // AUTH & SUBSCRIPTION FLOW (REAL SUPABASE AUTH)
     // =========================================================
     function switchAuthMode(mode) {
       currentAuthMode = mode === "signup" ? "signup" : "login";
@@ -855,8 +886,8 @@
         signupFields?.classList.remove("hidden");
         signupFields?.classList.add("grid");
         paymentBox?.classList.remove("hidden");
-        if (subtitle) subtitle.textContent = "Create your trader account: choose your plan first, then select country & payment system.";
-        if (submitBtn) submitBtn.textContent = "Create Account & Continue →";
+        if (subtitle) subtitle.textContent = "Create your account: choose plan & payment, then verify your email before entering.";
+        if (submitBtn) submitBtn.textContent = "Sign Up & Send Verification →";
         selectSubscriptionPlan(selectedSubscriptionPlan);
         updateCountryPaymentMethods();
       } else {
@@ -865,7 +896,7 @@
         signupFields?.classList.add("hidden");
         signupFields?.classList.remove("grid");
         paymentBox?.classList.add("hidden");
-        if (subtitle) subtitle.textContent = "Welcome back! Enter your registered email & password to resume your desk.";
+        if (subtitle) subtitle.textContent = "Welcome back! Enter your registered & verified email and password to resume your desk.";
         if (submitBtn) submitBtn.textContent = "Login & Continue →";
       }
     }
@@ -895,16 +926,12 @@
           : `${plan.label} selected • ${formattedPrice}`;
       }
       if (detailsSubBox) {
-        if (planKey === "free") {
-          detailsSubBox.classList.add("opacity-60");
-        } else {
-          detailsSubBox.classList.remove("opacity-60");
-        }
+        detailsSubBox.classList.toggle("opacity-60", planKey === "free");
       }
       if (summaryNote) {
         summaryNote.textContent = planKey === "free"
           ? "Free Plan selected ($0.00): Includes 2 chart scan accesses with starter pairs."
-          : `Selected: ${plan.label} (${formattedPrice}) • Click Pay Now or submit to activate.`;
+          : `Selected: ${plan.label} (${formattedPrice}) • Click Pay Now or submit to continue.`;
       }
 
       const payNowAmt = document.getElementById("payNowAmountText");
@@ -978,8 +1005,13 @@
       showToast(`Paid $${plan.usd.toFixed(2)} for ${plan.label} plan!`);
     }
 
-    function handleAuthSubmit(event) {
+    async function handleAuthSubmit(event) {
       event.preventDefault();
+      if (!supabaseClient) {
+        showToast("Error: Please set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in index.html first.");
+        return;
+      }
+
       const email = (document.getElementById("authEmail")?.value || "").trim();
       const password = (document.getElementById("authPassword")?.value || "").trim();
       if (!email || !password) {
@@ -987,85 +1019,194 @@
         return;
       }
 
-      if (currentAuthMode === "signup") {
-        const fullName = (document.getElementById("fullName")?.value || "").trim();
-        if (!fullName) {
-          showToast("Error: Please enter your Full Name to continue.");
-          document.getElementById("fullName")?.focus();
-          return;
-        }
+      const submitBtn = document.getElementById("authSubmitBtn");
+      if (submitBtn) submitBtn.disabled = true;
 
-        const planKey = selectedSubscriptionPlan;
-        const plan = SUBSCRIPTION_PLANS[planKey];
-        if (!plan) {
-          showToast("Error: Please select a Subscription Plan (Free, Monthly, or Yearly).");
-          return;
-        }
-
-        const countryCode = (document.getElementById("countrySelect")?.value || "").trim();
-        const method = (document.getElementById("paymentMethodSelect")?.value || "").trim();
-        if (!countryCode || !method) {
-          showToast("Error: Please select Country and Payment System.");
-          return;
-        }
-
-        if (planKey !== "free") {
-          const isCard = !document.getElementById("cardPaymentFields")?.classList.contains("hidden");
-          if (isCard) {
-            const cardNum = (document.getElementById("cardNumberInput")?.value || "").replace(/\s+/g, "");
-            const expiry = (document.getElementById("cardExpiryInput")?.value || "").trim();
-            const cvc = (document.getElementById("cardCvcInput")?.value || "").trim();
-            if (!cardNum || cardNum.length < 12) {
-              showToast("Error: Please enter a valid Card Number (at least 12 digits).");
-              document.getElementById("cardNumberInput")?.focus();
-              return;
-            }
-            if (!expiry) {
-              showToast("Error: Please enter Card Expiry (MM/YY).");
-              document.getElementById("cardExpiryInput")?.focus();
-              return;
-            }
-            if (!cvc || cvc.length < 3) {
-              showToast("Error: Please enter a valid CVC / CVV.");
-              document.getElementById("cardCvcInput")?.focus();
-              return;
-            }
-          } else {
-            const acct = (document.getElementById("localAccountInput")?.value || "").trim();
-            const holder = (document.getElementById("localAccountHolderInput")?.value || "").trim();
-            if (!acct) {
-              showToast("Error: Please enter Mobile / Wallet / Account ID.");
-              document.getElementById("localAccountInput")?.focus();
-              return;
-            }
-            if (!holder) {
-              showToast("Error: Please enter Account Holder Name.");
-              document.getElementById("localAccountHolderInput")?.focus();
-              return;
-            }
-          }
-
-          if (!isPaymentCompleted) {
-            showToast(`Error: Please click "Pay Now ($${plan.usd.toFixed(2)})" first before continuing.`);
+      try {
+        if (currentAuthMode === "signup") {
+          const fullName = (document.getElementById("fullName")?.value || "").trim();
+          const referral = (document.getElementById("referralCode")?.value || "").trim();
+          if (!fullName) {
+            showToast("Error: Please enter your Full Name to continue.");
+            document.getElementById("fullName")?.focus();
             return;
           }
-        }
 
-        enterWorkspace(
-          `${fullName} • ${plan.label}`,
-          `Account created on ${plan.label} plan!`,
-          plan.scanLimit,
-          planKey
-        );
-      } else {
-        const namePart = email.split("@")[0] || "Trader";
-        enterWorkspace(
-          `${namePart} • Monthly`,
-          `Welcome back, ${namePart}!`,
-          null,
-          "monthly"
-        );
+          const planKey = selectedSubscriptionPlan;
+          const plan = SUBSCRIPTION_PLANS[planKey];
+          if (!plan) {
+            showToast("Error: Please select a Subscription Plan (Free, Monthly, or Yearly).");
+            return;
+          }
+
+          const countryCode = (document.getElementById("countrySelect")?.value || "").trim();
+          const method = (document.getElementById("paymentMethodSelect")?.value || "").trim();
+          if (!countryCode || !method) {
+            showToast("Error: Please select Country and Payment System.");
+            return;
+          }
+
+          if (planKey !== "free") {
+            const isCard = !document.getElementById("cardPaymentFields")?.classList.contains("hidden");
+            if (isCard) {
+              const cardNum = (document.getElementById("cardNumberInput")?.value || "").replace(/\s+/g, "");
+              const expiry = (document.getElementById("cardExpiryInput")?.value || "").trim();
+              const cvc = (document.getElementById("cardCvcInput")?.value || "").trim();
+              if (!cardNum || cardNum.length < 12) {
+                showToast("Error: Please enter a valid Card Number (at least 12 digits).");
+                return;
+              }
+              if (!expiry) {
+                showToast("Error: Please enter Card Expiry (MM/YY).");
+                return;
+              }
+              if (!cvc || cvc.length < 3) {
+                showToast("Error: Please enter a valid CVC / CVV.");
+                return;
+              }
+            } else {
+              const acct = (document.getElementById("localAccountInput")?.value || "").trim();
+              const holder = (document.getElementById("localAccountHolderInput")?.value || "").trim();
+              if (!acct) {
+                showToast("Error: Please enter Mobile / Wallet / Account ID.");
+                return;
+              }
+              if (!holder) {
+                showToast("Error: Please enter Account Holder Name.");
+                return;
+              }
+            }
+
+            if (!isPaymentCompleted) {
+              showToast(`Error: Please click "Pay Now ($${plan.usd.toFixed(2)})" first before continuing.`);
+              return;
+            }
+          }
+
+          const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: {
+              emailRedirectTo: APP_REDIRECT_URL,
+              data: {
+                full_name: fullName,
+                plan_key: planKey,
+                country_code: countryCode,
+                payment_method: method,
+                payment_completed: planKey === "free" ? true : isPaymentCompleted,
+                referral_code: referral || null
+              }
+            }
+          });
+
+          if (error) {
+            showToast(`Sign-up failed: ${error.message}`);
+            return;
+          }
+
+          // Mandatory email verification check: if session is null or email not confirmed yet, block workspace entry
+          if (!data?.session || !data?.user?.email_confirmed_at) {
+            showVerificationBox(email);
+            showToast("Account created! Verify your email via inbox link or OTP code to unlock the desk.");
+            return;
+          }
+
+          activateSessionUser(data.user, `Account verified & active on ${plan.label} plan!`);
+        } else {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email,
+            password
+          });
+
+          if (error) {
+            const msg = error.message.toLowerCase().includes("confirm")
+              ? "Email not verified yet! Check your inbox or verify OTP below."
+              : `Login failed: ${error.message}`;
+            showToast(msg);
+            if (error.message.toLowerCase().includes("confirm")) {
+              showVerificationBox(email);
+            }
+            return;
+          }
+
+          if (!data?.user?.email_confirmed_at) {
+            await supabaseClient.auth.signOut();
+            showVerificationBox(email);
+            showToast("Please verify your email address before logging in.");
+            return;
+          }
+
+          activateSessionUser(data.user, `Welcome back, ${data.user.email}!`);
+        }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
+    }
+
+    async function verifySignupOtp() {
+      if (!supabaseClient) return;
+      const email = pendingVerificationEmail || (document.getElementById("authEmail")?.value || "").trim();
+      const token = (document.getElementById("otpCodeInput")?.value || "").trim();
+
+      if (!email || !token) {
+        showToast("Enter your email and verification OTP code.");
+        return;
+      }
+
+      const { data, error } = await supabaseClient.auth.verifyOtp({
+        email,
+        token,
+        type: "signup"
+      });
+
+      if (error) {
+        showToast(`Verification failed: ${error.message}`);
+        return;
+      }
+
+      hideVerificationBox();
+      if (data?.user) {
+        activateSessionUser(data.user, "Email verified! Trading desk unlocked.");
+      } else {
+        showToast("Email verified! Now log in with your email & password.");
+        switchAuthMode("login");
+      }
+    }
+
+    async function resendVerificationEmail() {
+      if (!supabaseClient) return;
+      const email = pendingVerificationEmail || (document.getElementById("authEmail")?.value || "").trim();
+      if (!email) {
+        showToast("Please enter your email address first.");
+        return;
+      }
+
+      const { error } = await supabaseClient.auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: APP_REDIRECT_URL }
+      });
+
+      if (error) {
+        showToast(`Could not resend email: ${error.message}`);
+      } else {
+        showToast(`Verification email resent to ${email}. Check inbox & spam.`);
+      }
+    }
+
+    function activateSessionUser(user, welcomeMsg) {
+      hideVerificationBox();
+      const meta = user.user_metadata || {};
+      const planKey = SUBSCRIPTION_PLANS[meta.plan_key] ? meta.plan_key : "monthly";
+      const plan = SUBSCRIPTION_PLANS[planKey];
+      const displayName = meta.full_name || (user.email ? user.email.split("@")[0] : "Trader");
+
+      enterWorkspace(
+        `${displayName} • ${plan.label}`,
+        welcomeMsg,
+        plan.scanLimit,
+        planKey
+      );
     }
 
     function updateCountryPaymentMethods() {
@@ -1162,8 +1303,11 @@
       });
     }
 
-    function logoutUser() {
+    async function logoutUser() {
       closeLiveCamera();
+      if (supabaseClient) {
+        await supabaseClient.auth.signOut();
+      }
       document.getElementById("appView")?.classList.add("hidden");
       document.getElementById("authView")?.classList.remove("hidden");
       showToast("Logged out of trading desk.");
@@ -1232,12 +1376,8 @@
 
       const pairSelect = document.getElementById("pairSelect");
       const tfSelect = document.getElementById("tfSelect");
-      if (pairSelect?.selectedOptions?.[0]?.disabled) {
-        pairSelect.value = "XAUUSD";
-      }
-      if (tfSelect?.selectedOptions?.[0]?.disabled) {
-        tfSelect.value = "M15";
-      }
+      if (pairSelect?.selectedOptions?.[0]?.disabled) pairSelect.value = "XAUUSD";
+      if (tfSelect?.selectedOptions?.[0]?.disabled) tfSelect.value = "M15";
       handleMainPairChange();
       updateChartPreview();
       calcLotSize();
@@ -1262,9 +1402,7 @@
         return;
       }
       activeScanLimit = Number(customLimit);
-      if (scanCount > activeScanLimit) {
-        scanCount = activeScanLimit;
-      }
+      if (scanCount > activeScanLimit) scanCount = activeScanLimit;
       updateScanBadgeDisplay();
       syncAdminStatusReadouts();
       showToast(`Admin updated scan limit to ${activeScanLimit}.`);
@@ -1929,9 +2067,9 @@
     }
 
     // =========================================================
-    // INITIALIZATION
+    // INITIALIZATION & LIVE SUPABASE SESSION CHECK
     // =========================================================
-    window.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener("DOMContentLoaded", async () => {
       switchAuthMode("login");
       selectSubscriptionPlan("monthly");
       updateCountryPaymentMethods();
@@ -1939,6 +2077,21 @@
       refreshOrderFlow();
       runChartScan(true);
       calcLotSize();
+
+      if (supabaseClient) {
+        const { data } = await supabaseClient.auth.getSession();
+        if (data?.session?.user?.email_confirmed_at) {
+          activateSessionUser(data.session.user, "Active verified session restored.");
+        }
+
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+          if (session?.user?.email_confirmed_at) {
+            activateSessionUser(session.user, "Email verified! Desk active.");
+          }
+        });
+      } else {
+        showToast("Replace YOUR_SUPABASE_PUBLISHABLE_KEY in index.html to enable live Supabase auth.");
+      }
     });
   </script>
 </body>
